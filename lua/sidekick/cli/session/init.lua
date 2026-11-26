@@ -121,7 +121,13 @@ function M.setup()
   end
   M.did_setup = true
   Config.tools() -- load tools, since they may register session backends
+  -- Inside a Rex terminal, Rex is the only multiplexer: listing tmux or zellij
+  -- would surface agents from a server this nvim isn't part of. Outside one,
+  -- Rex stays off, since `rex` would autostart a server.
   local session_backends = { tmux = "sidekick.cli.session.tmux", zellij = "sidekick.cli.session.zellij" }
+  if vim.env.REX_BLOCK and not vim.env.TMUX then
+    session_backends = { rex = "sidekick.cli.session.rex" }
+  end
   for name, mod in pairs(session_backends) do
     if vim.fn.executable(name) == 1 then
       M.register(name, require(mod))

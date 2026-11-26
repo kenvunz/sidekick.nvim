@@ -81,9 +81,10 @@ local defaults = {
       nav = nil,
     },
     ---@class sidekick.cli.Mux
-    ---@field backend? "tmux"|"zellij" Multiplexer backend to persist CLI sessions
+    ---@field backend? "tmux"|"zellij"|"rex" Multiplexer backend to persist CLI sessions
     mux = {
-      backend = vim.env.ZELLIJ and "zellij" or "tmux", -- default to tmux unless zellij is detected
+      -- default to tmux unless zellij, or a Rex terminal outside tmux, is detected
+      backend = vim.env.ZELLIJ and "zellij" or (vim.env.REX_BLOCK and not vim.env.TMUX) and "rex" or "tmux",
       enabled = false,
       -- terminal: new sessions will be created for each CLI tool and shown in a Neovim terminal
       -- window: when run inside a terminal multiplexer, new sessions will be created in a new tab
@@ -223,7 +224,7 @@ function M.setup(opts)
     require("sidekick.status").setup()
 
     M.validate("cli.win.layout", { "float", "left", "bottom", "top", "right" })
-    M.validate("cli.mux.backend", { "tmux", "zellij" })
+    M.validate("cli.mux.backend", { "tmux", "zellij", "rex" })
     if type(vim.tbl_get(config, "cli", "mux", "create")) ~= "function" then
       M.validate("cli.mux.create", { "terminal", "window", "split" })
     end
